@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+# local state and caches that can hold another repository's source
+.docledger/
+*.sqlite*
+.serena/

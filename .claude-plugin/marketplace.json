@@ -1,0 +1,14 @@
+{
+  "name": "voiji",
+  "owner": {
+    "name": "voiji"
+  },
+  "description": "Claude Code plugins by voiji. docledger reviews the docs and comments of a code change.",
+  "plugins": [
+    {
+      "name": "docledger",
+      "source": "./",
+      "description": "A review pass over the docs and comments of a code change: a model finds text that is untrue, duplicated or filler, and a program makes sure every cited line is in the files. Each finding on the change asks for a fix or a dismissal."
+    }
+  ]
+}

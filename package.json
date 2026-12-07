@@ -1,0 +1,20 @@
+{
+  "name": "docledger",
+  "version": "0.2.0",
+  "description": "Gates a code change on its docs and comments: untrue, duplicated or filler text, with every cited line checked by a program.",
+  "type": "module",
+  "bin": {
+    "docledger-check": "./src/check.ts",
+    "docledger-gate": "./src/gate.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "bun src/check.ts",
+    "gate": "bun src/gate.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "5.9.3"
+  }
+}
