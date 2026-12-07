@@ -2,10 +2,43 @@
   "name": "docledger",
   "version": "0.2.0",
   "description": "Gates a code change on its docs and comments: untrue, duplicated or filler text, with every cited line checked by a program.",
+  "keywords": [
+    "documentation",
+    "code-review",
+    "comments",
+    "docs",
+    "lint",
+    "ai",
+    "claude-code",
+    "claude-code-plugin",
+    "ci"
+  ],
+  "homepage": "https://github.com/voiji/docledger#readme",
+  "bugs": {
+    "url": "https://github.com/voiji/docledger/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/voiji/docledger.git"
+  },
+  "license": "MIT",
+  "author": "voiji",
   "type": "module",
   "bin": {
     "docledger-check": "./src/check.ts",
     "docledger-gate": "./src/gate.ts"
+  },
+  "files": [
+    "src/check.ts",
+    "src/gate.ts",
+    "skills/",
+    ".claude-plugin/",
+    "README.md",
+    "GOAL.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "bun": ">=1.4.4"
   },
   "scripts": {
     "test": "bun test",
