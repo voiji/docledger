@@ -10,6 +10,57 @@ not, the finding is dropped. The program never calls a model.
 
 `GOAL.md` is the contract: what docledger promises, what it does not, and how well it did so far.
 
+## Install
+
+The source is at https://github.com/voiji/docledger. You can install docledger in three ways.
+
+### The Claude Code plugin
+
+The plugin installs the `docledger` skill. In Claude Code, add the marketplace of the repository,
+then install the plugin from it:
+
+```text
+/plugin marketplace add voiji/docledger
+/plugin install docledger@voiji
+```
+
+On Claude Code 2.1.275 or later, one command does both steps:
+
+```text
+/plugin install docledger --marketplace voiji/docledger
+```
+
+### The npm package
+
+The package holds the checker, the gate, the skill and the review prompt. Add it to the repository
+under review:
+
+```sh
+bun add --dev docledger
+```
+
+`npm install --save-dev docledger` also works. Then run a command with `bunx docledger-gate` or
+`bunx docledger-check` from that repository.
+
+### The commands from a clone
+
+```sh
+git clone https://github.com/voiji/docledger.git
+cd docledger
+bun install
+bun link
+```
+
+`bun link` puts `docledger-check` and `docledger-gate` in the `bin` folder of Bun, by default
+`~/.bun/bin`. If that folder is on your PATH, you can run both commands from any repository.
+
+### Bun is required
+
+Each command is a TypeScript file that starts with `#!/usr/bin/env bun`. docledger needs Bun 1.4.4
+or later. If `bun` is not on the PATH, a command stops with `env: bun: No such file or directory`
+and exit code 127. Node does not run the commands. Node 24 refuses to strip the types of a file
+under `node_modules`.
+
 ## How I use it
 
 It is not a hard gate. A model judges prose, and one run can miss what the next run finds. So I
@@ -57,9 +108,9 @@ At start, the gate removes each snapshot older than one hour, and it runs no `gi
 A snapshot folder with no worktree record is removed as a plain folder. If `git worktree remove`
 fails, for example on a locked worktree, the gate removes the folder and the one record that points
 into it. The gate unlinks a symlink in place of a snapshot, and the folder it points to stays. A
-snapshot whose name is dated in the future is never removed. The gate also removes the index files
-that a gate or `docledger-check --receipt` left behind, `docledger-index-*` in the git directory,
-when they are older than one hour.
+snapshot whose name is dated in the future is never removed. A gate or `docledger-check --receipt`
+can leave index files behind, `docledger-index-*` in the git directory. If such a file is older
+than one hour, the gate removes it.
 
 The gate checks again after the model call. If a tracked file changed or HEAD moved during the
 call, it exits 2 and writes no receipt. Every git call runs without `GIT_DIFF_OPTS` and the
