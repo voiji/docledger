@@ -4,3 +4,5 @@ node_modules/
 .docledger/
 *.sqlite*
 .serena/
+# Private names that the public repository must not hold. src/strip.test.ts reads them. Never committed.
+.strip-terms
