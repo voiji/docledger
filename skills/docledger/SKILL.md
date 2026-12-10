@@ -19,7 +19,7 @@ git -c core.quotePath=false diff --no-color --src-prefix=a/ --dst-prefix=b/ HEAD
 git ls-files --others --exclude-standard -z | xargs -0 -I{} git -c core.quotePath=false diff --no-color --no-index --src-prefix=a/ --dst-prefix=b/ /dev/null {} >> "$d"
 ```
 
-For a committed branch, let the checker write the diff, with the same git settings that it checks with:
+For a committed branch, let the checker write the diff, with the same git settings as the gate:
 
 ```sh
 bun <this skill's directory>/../../src/check.ts --repo . --print-diff --base <base> > "$d"
@@ -46,23 +46,6 @@ Leave out `--diff` for a sweep. `README.md` at the plugin root lists the exit co
 
 If the checker refuses an item, it prints the reasons on standard error. Give the reasons to the
 reader once, and check its corrected items again. Drop an item that is refused twice.
-
-### Leave a receipt
-
-If the review left a receipt, a gate can pass the change with no model call. To leave one,
-commit the work first and review the branch diff of step 1, from `--print-diff`. The base is a
-branch other than the current one, a tag, or a commit ID, for example `origin/main`. Then add
-`--receipt` and the base to the check:
-
-```sh
-bun <this skill's directory>/../../src/check.ts --repo . --diff "$d" --receipt --base <base> < "$(git rev-parse --git-dir)/docledger.answer.json"
-```
-
-After the checker reads the answer, it writes `"$(git rev-parse --git-dir)/docledger-receipt.json"`,
-whether a finding blocks or not. It reads every file as HEAD holds it. If a tracked file differs
-from HEAD, or the diff file is not the one `--print-diff` writes, it exits 2 and writes no receipt.
-The receipt holds the last answer that the checker read. So when you check corrected items again,
-give the checker the whole answer, with the items that passed.
 
 ## 4. Act on the findings
 

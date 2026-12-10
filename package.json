@@ -1,6 +1,6 @@
 {
   "name": "docledger",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gates a code change on its docs and comments: untrue, duplicated or filler text, with every cited line checked by a program.",
   "keywords": [
     "documentation",

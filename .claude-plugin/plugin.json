@@ -1,6 +1,6 @@
 {
   "name": "docledger",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A review pass over the docs and comments of a code change: a model finds text that is untrue, duplicated or filler, and a program makes sure every cited line is in the files. Each finding on the change asks for a fix or a dismissal.",
   "author": {
     "name": "voiji"

@@ -9,7 +9,8 @@ describe("a filler finding on a word-for-word copy becomes a duplicate", () => {
   afterAll(() => rmSync(g, { recursive: true, force: true }));
   const put = (p: string, s: string) => { mkdirSync(join(g, p, ".."), { recursive: true }); writeFileSync(join(g, p), s); };
   put("docs/why.md", "# Why\n\nThe dedupe gate asserts the general case\nacross every package in the `lockfile`.\n");
-  put("README.md", "# Tool\n\nThe dedupe gate asserts the general case across every package in the lockfile.\n\nThis robust tool simply works for everyone, always.\n");
+  put("README.md", "# Tool\n\nThe dedupe gate asserts the general case across every package in the lockfile.\n\nThis robust tool simply works for everyone, always.\n\nRun it from src/check.ts on any repo.\n\nIt is in the box.\n");
+  put("docs/run.md", "Run it from src/check.ts on any repo.\n\nIt is in the box.\n");
   Bun.spawnSync(["git", "init", "-q"], { cwd: g });
   Bun.spawnSync(["git", "add", "-A"], { cwd: g });
   const filler = (line: number, quote: string) => ({ kind: "filler", path: "README.md", line, quote, evidence: [], why: "It names no check of this tool.", rewrite: "" });
@@ -19,6 +20,16 @@ describe("a filler finding on a word-for-word copy becomes a duplicate", () => {
     expect(v.findings[0]!.kind).toBe("duplicate");
     expect(v.findings[0]!.evidence).toEqual([{ path: "docs/why.md", line: 3, text: "The dedupe gate asserts the general case" }]);
     expect(v.findings[0]!.why).toContain("docs/why.md:3");
+  });
+  test("a copy is found when the longest word holds punctuation", () => {
+    const v = validate(g, { findings: [filler(7, "Run it from src/check.ts on any repo.")] });
+    expect(v.findings[0]!.kind).toBe("duplicate");
+    expect(v.findings[0]!.evidence[0]!.path).toBe("docs/run.md");
+  });
+  test("a copy is found when every word is short", () => {
+    const v = validate(g, { findings: [filler(9, "It is in the box.")] });
+    expect(v.findings[0]!.kind).toBe("duplicate");
+    expect(v.findings[0]!.evidence[0]!.path).toBe("docs/run.md");
   });
   test("filler with no copy elsewhere stays filler", () => {
     expect(validate(g, { findings: [filler(5, "This robust tool simply works for everyone, always.")] }).findings[0]!.kind).toBe("filler");

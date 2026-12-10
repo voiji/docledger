@@ -28,10 +28,9 @@ of text, and docledger handles them together.
 - `skills/docledger/review.md` is the one prompt. A model with read-only tools reads one change and
   reports `untrue`, `duplicate` and `filler` text.
 - `src/check.ts` is the checker. It never calls a model. It refuses what it cannot check, drops
-  dismissed findings. If a blocking finding is left, it exits 1. It also writes the receipt of a
-  review, and verifies it.
+  dismissed findings. If a blocking finding is left, it exits 1.
 - `src/gate.ts` runs the prompt on `BASE...HEAD` through the `claude` command line, then the
-  checker. CI can run it on a pull request. It leaves a receipt.
+  checker. CI can run it on a pull request.
 - `skills/docledger/SKILL.md` runs the same prompt and checker inside an agent session.
 
 ## Promises
@@ -56,29 +55,6 @@ These are the only claims docledger makes. The program enforces each one.
 9. A `filler` finding whose quote, five words or more, stands word for word somewhere else in the
    repository becomes a `duplicate` that cites that place. `git grep` finds the copy, not the model.
    The dismissals file is never the copy.
-10. A receipt records one review of `BASE...HEAD`: the commit IDs, a hash of the change, the
-    model's answer, and the answer's items that the checker refused. The gate writes it, and so
-    does the checker with `--receipt`. Each writes it only after an answer the checker can read,
-    and never for an empty change. If a tracked file differs from HEAD, a writer exits 2,
-    even behind `assume-unchanged` or `skip-worktree`. The gate's reader reads a snapshot: a
-    detached worktree of the stamped HEAD in the common git directory. An edit to a tracked file
-    during the model call does not reach it. A committed symlink that points out of the repository
-    can still lead the reader to the live tree. The gate makes a path under the snapshot or the
-    repository relative before it checks the answer. The gate checks the tree again after the
-    call. If HEAD moved during the call, the gate exits 2 with no receipt. A base that moves with
-    HEAD, such as `HEAD`, `HEAD~1` or the current branch, exits 2. The writers and
-    `docledger-check --verify-receipt` read the same text: the files, the dismissals and the diff
-    as HEAD holds them. None of them takes `--dismissed`. So uncommitted work cannot change a
-    verdict. Every diff runs with the git settings that change its shape pinned, such as color,
-    text conversion and binary attributes. Every git call runs without `GIT_DIFF_OPTS` and the
-    `GIT_*_PATHSPECS` variables.
-    `--verify-receipt` never calls a model. To pass a change, three things must hold. The hash of
-    `BASE...HEAD` now equals the hash in the receipt. Every accepted item on a file in the diff
-    still passes the checks against HEAD, or a dismissal covers it. The stored answer, checked again
-    against HEAD, leaves no blocking finding. The hash leaves out `.docledger-dismissed.jsonl`, by
-    exact path and as a regular file only. So a dismissal committed after the review clears its
-    finding with no new review. No receipt, or a stale one, exits 1. An empty change exits 0.
-
 ## What it does not promise
 
 - That a finding is right. The model judges that.
@@ -91,12 +67,10 @@ These are the only claims docledger makes. The program enforces each one.
 - That records (changelogs, dated reports) are skipped. The prompt says so, nothing enforces it.
   Dismiss a mistake.
 - That a warning gets fixed. Someone fixes it, now or on a later change.
-- That an answer given to `--receipt` came from a reading of HEAD. The checker trusts the agent
-  that wrote it.
-- That a receipt proves a review. It is a file in the git directory, with no signature. Anyone with
-  the checkout can write one.
+- That a review ran. Nothing records one. The repo-gates lane procedure asks for it as the last
+  step of a lane.
 - That every git setting is pinned. The pins cover the settings known to change the shape of a
-  diff. They are listed once, as `DIFF` in `src/check.ts`.
+  diff. They are in `src/check.ts`, at the git calls that they pin.
 
 ## Rules
 
@@ -127,6 +101,10 @@ reader had only Read, Grep and Glob, and no user or project settings.
 | Refused | 1 to 8 per run |
 | Cost | about $0.18 per change, median 29 seconds |
 
+On 2026-12-10, six merges with code and docs in a third private repository gave 20 blocking
+findings and 16 warnings, with none refused. A run cost $0.21 to $0.51, $2.07 in all, and took
+38 to 84 seconds. I did not label these findings.
+
 A seeded test planted four lines on top of 10 real changes from the app repository. Results with
 the current prompt, $1.95:
 
@@ -145,3 +123,9 @@ the current prompt, $1.95:
 - The prompt keeps "report a copy as `duplicate` first". Without it, 6 of 10 duplicates came back,
   because the reader did not report some copies at all and the program had nothing to relabel.
 - The prompt dropped "read every added comment line". Comments held at 6 of 8 without it.
+- No receipt. From 2026-12-07 to 2026-12-10 the gate wrote a receipt, and
+  `docledger-check --verify-receipt` passed a reviewed change with no model call. The receipt sat
+  in the local git directory, so CI never had one. In the one repository that used it, the check
+  never ran. The six merges of that repository I reviewed on 2026-12-10 had all landed with
+  blocking findings. What failed was that no review ran, and a receipt cannot fix that. Version
+  0.2.0 holds the receipt.
